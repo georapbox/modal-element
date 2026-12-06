@@ -17,7 +17,7 @@ describe('modal-element upgrading', () => {
     el.noAnimations = true;
     el.noCloseButton = true;
     el.fullscreen = true;
-    el.preserveOverflow = true;
+    el.noScrollContainment = true;
     el.placement = 'top-start';
     el.closeLabel = 'Close';
 
@@ -34,6 +34,7 @@ describe('modal-element upgrading', () => {
     expect(el.getAttribute('no-animations')).to.equal('');
     expect(el.getAttribute('no-close-button')).to.equal('');
     expect(el.getAttribute('fullscreen')).to.equal('');
+    expect(el.getAttribute('no-scroll-containment')).to.equal('');
     expect(el.getAttribute('placement')).to.equal('top-start');
     expect(el.getAttribute('close-label')).to.equal('Close');
   });

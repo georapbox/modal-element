@@ -1,13 +1,58 @@
 import { expect, fixture, fixtureCleanup, html, oneEvent } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { emulateMedia, sendKeys } from '@web/test-runner-commands';
 import sinon from 'sinon';
 import { ModalElement } from '../src/modal-element';
 
 ModalElement.define();
 
 describe('modal-element', () => {
+  before(async () => {
+    await emulateMedia({ reducedMotion: 'reduce' });
+  });
+
   afterEach(() => {
     fixtureCleanup();
+    sinon.restore();
+  });
+
+  describe('definition', () => {
+    it('does not redefine the custom element when it is already registered', () => {
+      const defineSpy = sinon.spy(window.customElements, 'define');
+
+      expect(() => ModalElement.define()).to.not.throw();
+      sinon.assert.notCalled(defineSpy);
+    });
+
+    it('registers the custom element with a prefix without redefining it', () => {
+      class PrefixedModalElement extends ModalElement {}
+
+      const defineSpy = sinon.spy(window.customElements, 'define');
+
+      PrefixedModalElement.define({ prefix: 'test' });
+
+      expect(customElements.get('test-modal-element')).to.equal(PrefixedModalElement);
+      sinon.assert.calledOnceWithExactly(defineSpy, 'test-modal-element', PrefixedModalElement);
+
+      PrefixedModalElement.define({ prefix: 'test' });
+
+      sinon.assert.calledOnce(defineSpy);
+    });
+
+    it('registers the custom element in a custom registry', function () {
+      let registry;
+
+      try {
+        registry = new CustomElementRegistry();
+      } catch {
+        // Skip browsers without support for scoped custom element registries.
+        this.skip();
+      }
+
+      ModalElement.define({ prefix: 'scoped', registry });
+
+      expect(registry.get('scoped-modal-element')).to.equal(ModalElement);
+      expect(customElements.get('scoped-modal-element')).to.be.undefined;
+    });
   });
 
   describe('accessibility', () => {
@@ -208,25 +253,25 @@ describe('modal-element', () => {
       expect(el.hasAttribute('fullscreen')).to.be.false;
     });
 
-    // preserve-overflow
-    it('reflects attribute "preserve-overflow" to property "preserveOverflow"', async () => {
+    // no-scroll-containment
+    it('reflects attribute "no-scroll-containment" to property "noScrollContainment"', async () => {
       const el = await fixture(html`<modal-element></modal-element>`);
 
-      el.setAttribute('preserve-overflow', '');
+      el.setAttribute('no-scroll-containment', '');
 
-      expect(el.preserveOverflow).to.be.true;
+      expect(el.noScrollContainment).to.be.true;
     });
 
-    it('reflects property "preserveOverflow" to attribute "preserve-overflow"', async () => {
+    it('reflects property "noScrollContainment" to attribute "no-scroll-containment"', async () => {
       const el = await fixture(html`<modal-element></modal-element>`);
 
-      el.preserveOverflow = true;
+      el.noScrollContainment = true;
 
-      expect(el.hasAttribute('preserve-overflow')).to.be.true;
+      expect(el.hasAttribute('no-scroll-containment')).to.be.true;
 
-      el.preserveOverflow = false;
+      el.noScrollContainment = false;
 
-      expect(el.hasAttribute('preserve-overflow')).to.be.false;
+      expect(el.hasAttribute('no-scroll-containment')).to.be.false;
     });
 
     // placement
