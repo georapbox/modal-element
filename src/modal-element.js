@@ -352,7 +352,7 @@ template.innerHTML = /* html */ `
  * @event modal-close - Dispatched when the modal is closed.
  * @event modal-request-close - Dispatched when the modal is about to close.
  */
-class ModalElement extends HTMLElement {
+export class ModalElement extends HTMLElement {
   /**
    * Central list of all possible reasons that the modal is about to close.
    * @readonly
@@ -826,20 +826,21 @@ class ModalElement extends HTMLElement {
   }
 
   /**
-   * Registers the custom element with the browser's CustomElementRegistry unless
-   * it has already been defined.
+   * Registers the custom element in the specified registry, unless already defined.
    *
-   * @param {string} [tagName='modal-element'] - The tag name to use for the custom element.
+   * @param {{ prefix?: string, registry?: CustomElementRegistry }} [options] - Registration options.
    */
-  static define(tagName = 'modal-element') {
-    const registry = globalThis.customElements;
+  static define(options = {}) {
+    const { prefix = '', registry = globalThis.customElements } = options;
 
-    if (!registry || registry.get(tagName)) {
+    if (!registry) {
       return;
     }
 
-    registry.define(tagName, ModalElement);
+    const tagName = prefix ? `${prefix}-modal-element` : 'modal-element';
+
+    if (!registry.get(tagName)) {
+      registry.define(tagName, this);
+    }
   }
 }
-
-export { ModalElement };

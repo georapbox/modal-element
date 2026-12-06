@@ -12,6 +12,31 @@ describe('modal-element', () => {
 
   afterEach(() => {
     fixtureCleanup();
+    sinon.restore();
+  });
+
+  describe('definition', () => {
+    it('does not redefine the custom element when it is already registered', () => {
+      const defineSpy = sinon.spy(window.customElements, 'define');
+
+      expect(() => ModalElement.define()).to.not.throw();
+      sinon.assert.notCalled(defineSpy);
+    });
+
+    it('registers the custom element with a prefix without redefining it', () => {
+      class PrefixedModalElement extends ModalElement {}
+
+      const defineSpy = sinon.spy(window.customElements, 'define');
+
+      PrefixedModalElement.define({ prefix: 'test' });
+
+      expect(customElements.get('test-modal-element')).to.equal(PrefixedModalElement);
+      sinon.assert.calledOnceWithExactly(defineSpy, 'test-modal-element', PrefixedModalElement);
+
+      PrefixedModalElement.define({ prefix: 'test' });
+
+      sinon.assert.calledOnce(defineSpy);
+    });
   });
 
   describe('accessibility', () => {

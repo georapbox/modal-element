@@ -21,12 +21,9 @@ npm install @georapbox/modal-element
 
 ## Registration
 
-By default, the package exports the element class without registering it.
-This lets the application decide when the custom element is defined.
+The package exports the element class without registering it by default.
 
 ### Manual registration
-
-Import the `ModalElement` class and call its static `define()` method:
 
 ```js
 import { ModalElement } from '@georapbox/modal-element';
@@ -34,9 +31,27 @@ import { ModalElement } from '@georapbox/modal-element';
 ModalElement.define();
 ```
 
+The element is registered only if its tag name is not already defined in the specified registry.
+
+#### Registration options
+
+The static `define()` method accepts an optional configuration object:
+
+| Option | Type | Default | Description |
+| ------ | ---- | ------- | ----------- |
+| `prefix` | string | `""` | Prefix to prepend to the default tag name. |
+| `registry` | CustomElementRegistry | `globalThis.customElements` | The registry in which to define the element. |
+
+Alternatively, to register the element with a custom tag name prefix:
+
+```js
+ModalElement.define({ prefix: 'my' });
+// Registers <my-modal-element>
+```
+
 ### Automatic registration
 
-If you don't need control over registration, import the convenience entry point:
+Import the `/define` entry point to automatically register the element with its default tag name.
 
 ```js
 import '@georapbox/modal-element/define';
@@ -64,15 +79,15 @@ By default, the component comes with minimal styling to remain as less opinionat
 
 | Property / Attribute | Type | Default | Description |
 | -------------------- | ---- | ------- | ----------- |
-| `open` | Boolean | `false` | Determines whether the modal is open or not.<br><br>**NOTE:** If you create a modal-element programmatically via `document.createElement('modal-element')`, you need to append it to the DOM before setting this property to `true`. Otherwise, you will get an error like this: `Uncaught DOMException: Failed to execute 'showModal' on 'HTMLDialogElement': The element is not in a Document.` This is because the native [`showModal`](https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/showModal) method of the `HTMLDialogElement` requires the element to be in the DOM before it can be called. |
+| `open` | `boolean` | `false` | Determines whether the modal is open or not.<br><br>**NOTE:** If you create a modal-element programmatically via `document.createElement('modal-element')`, you need to append it to the DOM before setting this property to `true`. Otherwise, you will get an error like this: `Uncaught DOMException: Failed to execute 'showModal' on 'HTMLDialogElement': The element is not in a Document.` This is because the native [`showModal`](https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/showModal) method of the `HTMLDialogElement` requires the element to be in the DOM before it can be called. |
 | `closedBy` / `closed-by` | `'any' \| 'closerequest' \| 'none'` | `'any'` | Controls which native user interactions can dismiss the modal. The value is forwarded to the native `<dialog>` element's closedby attribute. See [Native closing behavior](#native-closing-behavior) for details. |
-| `noHeader` / `no-header` | Boolean | `false` | Determines whether the modal should have a header or not. Note, that if the modal has no header, the default close button will not be visible as well, therefore you probably need to provide an accessible way for users to dismiss the modal. |
-| `noAnimations` / `no-animations`<sup>1</sup> | Boolean | `false` | Determines whether the modal's opening and closing animations are disabled. |
-| `noCloseButton` / `no-close-button` | Boolean | `false` | Determines whether the modal should have a default close button or not. If the modal has no close button, you probably need to provide an accessible way for users to dismiss the modal. |
-| `fullscreen` | Boolean | `false` | Determines whether the modal should be displayed in fullscreen or not. Note, the `--modal-width` and `--modal-height` CSS custom properties will be overridden if this property is set to `true`. Notice that the backdrop is not visible in fullscreen mode. If you still want a full-width modal with a backdrop, you can use `--modal-width: 100%;` and `--modal-height: 100%;` instead. |
-| `noScrollContainment` / `no-scroll-containment` | Boolean | `false` | Disables the modal's scroll containment behavior when set to true. See [Scroll containment](#scroll-containment) for details. |
+| `noHeader` / `no-header` | `boolean` | `false` | Determines whether the modal should have a header or not. Note, that if the modal has no header, the default close button will not be visible as well, therefore you probably need to provide an accessible way for users to dismiss the modal. |
+| `noAnimations` / `no-animations`<sup>1</sup> | `boolean` | `false` | Determines whether the modal's opening and closing animations are disabled. |
+| `noCloseButton` / `no-close-button` | `boolean` | `false` | Determines whether the modal should have a default close button or not. If the modal has no close button, you probably need to provide an accessible way for users to dismiss the modal. |
+| `fullscreen` | `boolean` | `false` | Determines whether the modal should be displayed in fullscreen or not. Note, the `--modal-width` and `--modal-height` CSS custom properties will be overridden if this property is set to `true`. Notice that the backdrop is not visible in fullscreen mode. If you still want a full-width modal with a backdrop, you can use `--modal-width: 100%;` and `--modal-height: 100%;` instead. |
+| `noScrollContainment` / `no-scroll-containment` | `boolean` | `false` | Disables the modal's scroll containment behavior when set to true. See [Scroll containment](#scroll-containment) for details. |
 | `placement` | `'top-start' \| 'top-center' \| 'top-end' \| 'center-start' \| 'center' \| 'center-end' \| 'bottom-start' \| 'bottom-center' \| 'bottom-end'` | `'center'` | Determines the placement of the modal. Placement respects the direction of the document, eg if the document is in RTL mode, the placement will be mirrored accordingly. Note, that the placement is not applied when the modal is in fullscreen mode and it might not be visible in some cases when the modal is too large for the viewport, eg in small viewports. |
-| `closeLabel` / `close-label` | String | `'Close'` | The accessible label for the default close button, used as its `aria-label` attribute. When providing custom text content through the `close` slot, make sure `closeLabel` matches the visible text to ensure accessibility. |
+| `closeLabel` / `close-label` | `string` | `'Close'` | The accessible label for the default close button, used as its `aria-label` attribute. When providing custom text content through the `close` slot, make sure `closeLabel` matches the visible text to ensure accessibility. |
 
 <sup>1</sup> The modal's entry/exit animations are implemented using modern CSS features, including [`@starting-style`](https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@starting-style) and [`transition-behavior: allow-discrete`](https://developer.mozilla.org/docs/Web/CSS/transition-behavior). Browser support for these features varies, so some animations may not work as expected in certain browsers. When animations are not supported, the modal remains fully functional. Additionally, animations are disabled when the user has [reduced motion](https://developer.mozilla.org/docs/Web/CSS/@media/prefers-reduced-motion) enabled in their operating system.
 
@@ -151,12 +166,12 @@ All properties are reflected through their corresponding HTML attributes. When o
 
 | Name | Type | Description | Arguments |
 | ---- | ---- | ----------- | --------- |
-| `define` | Static | Registers the custom element with the browser's CustomElementRegistry unless it has already been defined. | `tagName='modal-element'` |
+| `define` | Static | Registers the custom element in the specified registry, unless already defined. | `options?: { prefix?: string, registry?: CustomElementRegistry }` |
 | `show` | Instance | Opens the modal. | - |
 | `hide` | Instance | Closes the modal without dispatching `modal-request-close`. | - |
 | `requestClose` | Instance | Requests to close the modal by dispatching a cancelable `modal-request-close` event with the reason set to `'programmatic'`. | - |
 
-Instance methods are only available after the custom element has been defined. Use [`customElements.whenDefined()`](https://developer.mozilla.org/docs/Web/API/CustomElementRegistry/whenDefined) to ensure the element is registered before calling these methods.
+Instance methods are only available after the custom element has been defined. Use the registry's [`whenDefined()`](https://developer.mozilla.org/docs/Web/API/CustomElementRegistry/whenDefined) method to ensure the element is registered before calling these methods.
 
 ### Static properties
 
@@ -175,7 +190,7 @@ Unlike traditional scroll locking techniques, this approach does not modify the 
 This behavior can be disabled using the `no-scroll-containment` attribute.
 
 > [!NOTE]
-> Scroll containment relies on browser support for `overscroll-behavior` on non-scrollable scroll containers. In browsers that do not support this behavior, the underlying page may still scroll while the modal is open. The modal remains otherwise fully functional.
+> Scroll containment relies on browser support for `overscroll-behavior` on non-scrollable scroll containers. In browsers that do not support this behavior, the underlying page may still scroll while the modal is open. No JavaScript fallback is provided. The modal remains otherwise fully functional.
 >
 > For more information, see [Prevent page scroll under a modal dialog](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/prevent-page-scroll-under-modal-dialog).
 
