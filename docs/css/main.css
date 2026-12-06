@@ -7,8 +7,6 @@
 :root {
   --alert-danger-bg-color: #f8d7da;
   --alert-danger-color: #721c24;
-
-  scrollbar-gutter: stable;
 }
 
 @media (prefers-color-scheme: dark) {

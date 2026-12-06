@@ -37,6 +37,22 @@ describe('modal-element', () => {
 
       sinon.assert.calledOnce(defineSpy);
     });
+
+    it('registers the custom element in a custom registry', function () {
+      let registry;
+
+      try {
+        registry = new CustomElementRegistry();
+      } catch {
+        // Skip browsers without support for scoped custom element registries.
+        this.skip();
+      }
+
+      ModalElement.define({ prefix: 'scoped', registry });
+
+      expect(registry.get('scoped-modal-element')).to.equal(ModalElement);
+      expect(customElements.get('scoped-modal-element')).to.be.undefined;
+    });
   });
 
   describe('accessibility', () => {

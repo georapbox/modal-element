@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-06
+
+### Breaking Changes
+
+- **CSS-Based Scroll Containment**: Replaced JavaScript-based body scroll locking with CSS-based scroll containment using `overscroll-behavior`. The modal no longer modifies the document's body overflow or hides its scrollbars, avoiding potential layout shifts. Renamed the `preserveOverflow` property and `preserve-overflow` attribute to `noScrollContainment` and `no-scroll-containment`, respectively.
+  - **Action Required**: Replace all references to `preserveOverflow` and `preserve-overflow` with `noScrollContainment` and `no-scroll-containment`, respectively. Any additional styles introduced specifically to compensate for scrollbar removal are no longer required.
+  - **Note**: Scroll containment relies on browser support for `overscroll-behavior` on non-scrollable scroll containers. In browsers that do not support this behavior, the underlying page may still scroll while the modal is open. No JavaScript fallback is provided. Consumers who require strict scroll locking can implement it separately.
+- **Registration API Changes**: The static `define()` method now accepts an optional configuration object with `prefix` and `registry` options instead of a tag name string. This allows consumers to prepend a prefix to the default tag name and register the custom element in a specified `CustomElementRegistry`.
+  - **Action Required**: Replace calls such as `ModalElement.define('my-modal-element')` with `ModalElement.define({ prefix: 'my' })`. Arbitrary custom tag names are no longer supported.
+  - **Note**: Calling `ModalElement.define()` without arguments continues to register the element as `modal-element` in the global custom element registry. Automatic registration through the `/define` entry point remains unchanged.
+
 ## [2.0.1] - 2026-11-12
 
 ### Fixed
@@ -250,7 +261,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release.
 
-[unreleased]: https://github.com/georapbox/modal-element/compare/v2.0.1...HEAD
+[unreleased]: https://github.com/georapbox/modal-element/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/georapbox/modal-element/compare/v2.0.1...v3.0.0
 [2.0.1]: https://github.com/georapbox/modal-element/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/georapbox/modal-element/compare/v1.11.2...v2.0.0
 [1.11.2]: https://github.com/georapbox/modal-element/compare/v1.11.1...v1.11.2
