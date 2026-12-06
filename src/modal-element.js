@@ -478,7 +478,7 @@ export class ModalElement extends HTMLElement {
   }
 
   /**
-   * Determines if the modal is open or not.
+   * Determines whether the modal is open.
    *
    * @type {boolean} - True if the modal is open, otherwise false.
    * @attribute open
