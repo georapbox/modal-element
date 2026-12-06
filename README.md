@@ -39,8 +39,8 @@ The static `define()` method accepts an optional configuration object:
 
 | Option | Type | Default | Description |
 | ------ | ---- | ------- | ----------- |
-| `prefix` | string | `""` | Prefix to prepend to the default tag name. |
-| `registry` | CustomElementRegistry | `globalThis.customElements` | The registry in which to define the element. |
+| `prefix` | `string` | `""` | Prefix to prepend to the default tag name. |
+| `registry` | `CustomElementRegistry` | `globalThis.customElements` | The registry in which to define the element. |
 
 Alternatively, to register the element with a custom tag name prefix:
 
@@ -77,21 +77,19 @@ By default, the component comes with minimal styling to remain as less opinionat
 
 ### Properties and attributes
 
-| Property / Attribute | Type | Default | Description |
-| -------------------- | ---- | ------- | ----------- |
-| `open` | `boolean` | `false` | Determines whether the modal is open or not.<br><br>**NOTE:** If you create a modal-element programmatically via `document.createElement('modal-element')`, you need to append it to the DOM before setting this property to `true`. Otherwise, you will get an error like this: `Uncaught DOMException: Failed to execute 'showModal' on 'HTMLDialogElement': The element is not in a Document.` This is because the native [`showModal`](https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/showModal) method of the `HTMLDialogElement` requires the element to be in the DOM before it can be called. |
-| `closedBy` / `closed-by` | `'any' \| 'closerequest' \| 'none'` | `'any'` | Controls which native user interactions can dismiss the modal. The value is forwarded to the native `<dialog>` element's closedby attribute. See [Native closing behavior](#native-closing-behavior) for details. |
-| `noHeader` / `no-header` | `boolean` | `false` | Determines whether the modal should have a header or not. Note, that if the modal has no header, the default close button will not be visible as well, therefore you probably need to provide an accessible way for users to dismiss the modal. |
-| `noAnimations` / `no-animations`<sup>1</sup> | `boolean` | `false` | Determines whether the modal's opening and closing animations are disabled. |
-| `noCloseButton` / `no-close-button` | `boolean` | `false` | Determines whether the modal should have a default close button or not. If the modal has no close button, you probably need to provide an accessible way for users to dismiss the modal. |
-| `fullscreen` | `boolean` | `false` | Determines whether the modal should be displayed in fullscreen or not. Note, the `--modal-width` and `--modal-height` CSS custom properties will be overridden if this property is set to `true`. Notice that the backdrop is not visible in fullscreen mode. If you still want a full-width modal with a backdrop, you can use `--modal-width: 100%;` and `--modal-height: 100%;` instead. |
-| `noScrollContainment` / `no-scroll-containment` | `boolean` | `false` | Disables the modal's scroll containment behavior when set to `true`. See [Scroll containment](#scroll-containment) for details. |
-| `placement` | `'top-start' \| 'top-center' \| 'top-end' \| 'center-start' \| 'center' \| 'center-end' \| 'bottom-start' \| 'bottom-center' \| 'bottom-end'` | `'center'` | Determines the placement of the modal. Placement respects the direction of the document, eg if the document is in RTL mode, the placement will be mirrored accordingly. Note, that the placement is not applied when the modal is in fullscreen mode and it might not be visible in some cases when the modal is too large for the viewport, eg in small viewports. |
-| `closeLabel` / `close-label` | `string` | `'Close'` | The accessible label for the default close button, used as its `aria-label` attribute. When providing custom text content through the `close` slot, make sure `closeLabel` matches the visible text to ensure accessibility. |
+| Property | Attribute | Type | Default | Reflects | Description |
+| -------- | --------- | ---- | ------- | -------- | ----------- |
+| `open` | `open` | `boolean` | `false` | Yes | Determines whether the modal is open or not.<br><br>**NOTE:** If you create a modal-element programmatically via `document.createElement('modal-element')`, you need to append it to the DOM before setting this property to `true`. Otherwise, you will get an error like this: `Uncaught DOMException: Failed to execute 'showModal' on 'HTMLDialogElement': The element is not in a Document.` This is because the native [`showModal`](https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/showModal) method of the `HTMLDialogElement` requires the element to be in the DOM before it can be called. |
+| `closedBy` | `closed-by` | `'any' \| 'closerequest' \| 'none'` | `'any'` | Yes | Controls which native user interactions can dismiss the modal. The value is forwarded to the native `<dialog>` element's closedby attribute. See [Native closing behavior](#native-closing-behavior) for details. |
+| `noHeader` | `no-header` | `boolean` | `false` | Yes | Determines whether the modal should have a header or not. Note, that if the modal has no header, the default close button will not be visible as well, therefore you probably need to provide an accessible way for users to dismiss the modal. |
+| `noAnimations` | `no-animations` | `boolean` | `false` | Yes | Determines whether the modal's opening and closing animations are disabled.<sup>1</sup> |
+| `noCloseButton` | `no-close-button` | `boolean` | `false` | Yes | Determines whether the modal should have a default close button or not. If the modal has no close button, you probably need to provide an accessible way for users to dismiss the modal. |
+| `fullscreen` | `fullscreen` | `boolean` | `false` | Yes | Determines whether the modal should be displayed in fullscreen or not. Note, the `--modal-width` and `--modal-height` CSS custom properties will be overridden if this property is set to `true`. Notice that the backdrop is not visible in fullscreen mode. If you still want a full-width modal with a backdrop, you can use `--modal-width: 100%;` and `--modal-height: 100%;` instead. |
+| `noScrollContainment` | `no-scroll-containment` | `boolean` | `false` | Yes | Disables the modal's scroll containment behavior when set to `true`. See [Scroll containment](#scroll-containment) for details. |
+| `placement` | `placement` | `'top-start' \| 'top-center' \| 'top-end' \| 'center-start' \| 'center' \| 'center-end' \| 'bottom-start' \| 'bottom-center' \| 'bottom-end'` | `'center'` | Yes | Determines the placement of the modal. Placement respects the direction of the document, eg if the document is in RTL mode, the placement will be mirrored accordingly. Note, that the placement is not applied when the modal is in fullscreen mode and it might not be visible in some cases when the modal is too large for the viewport, eg in small viewports. |
+| `closeLabel` | `close-label` | `string` | `'Close'` | Yes | The accessible label for the default close button, used as its `aria-label` attribute. When providing custom text content through the `close` slot, make sure `closeLabel` matches the visible text to ensure accessibility. |
 
 <sup>1</sup> The modal's entry/exit animations are implemented using modern CSS features, including [`@starting-style`](https://developer.mozilla.org/docs/Web/CSS/Reference/At-rules/@starting-style) and [`transition-behavior: allow-discrete`](https://developer.mozilla.org/docs/Web/CSS/transition-behavior). Browser support for these features varies, so some animations may not work as expected in certain browsers. When animations are not supported, the modal remains fully functional. Additionally, animations are disabled when the user has [reduced motion](https://developer.mozilla.org/docs/Web/CSS/@media/prefers-reduced-motion) enabled in their operating system.
-
-All properties are reflected through their corresponding HTML attributes. When only one name is listed, the property and attribute share the same name.
 
 ### Slots
 
@@ -153,9 +151,9 @@ All properties are reflected through their corresponding HTML attributes. When o
 
 | Name | Type | Description | Event Detail |
 | ---- | ---- | ----------- | ------------ |
-| `modal-open` | Event | Dispatched when the modal opens. | - |
-| `modal-close` | Event | Dispatched when the modal closes, regardless of the closing mechanism. | - |
-| `modal-request-close` | CustomEvent | Dispatched when the modal is about to close through a user interaction or a call to `requestClose()`. This event is cancelable, allowing you to prevent the modal from closing by calling `event.preventDefault()`, subject to native browser behavior. The `event.detail` object contains the reason for the close request. This event is not dispatched when using `hide()` or setting `open` to `false`. | `{ reason: 'close-button' \| 'invoker' \| 'native' \| 'programmatic' }` |
+| `modal-open` | `Event` | Dispatched when the modal opens. | - |
+| `modal-close` | `Event` | Dispatched when the modal closes, regardless of the closing mechanism. | - |
+| `modal-request-close` | `CustomEvent` | Dispatched when the modal is about to close through a user interaction or a call to `requestClose()`. This event is cancelable, allowing you to prevent the modal from closing by calling `event.preventDefault()`, subject to native browser behavior. The `event.detail` object contains the reason for the close request. This event is not dispatched when using `hide()` or setting `open` to `false`. | `{ reason: 'close-button' \| 'invoker' \| 'native' \| 'programmatic' }` |
 
 > [!NOTE]
 > When dismissing the modal using the `Esc` key, the browser may not always allow the close request to be canceled. In Chromium-based browsers, pressing `Esc` repeatedly without any intervening user activation may close the modal even if `event.preventDefault()` is called on `modal-request-close`.
@@ -179,7 +177,7 @@ Below are static properties exposed on the `ModalElement` class for consumer ref
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| `CLOSE_REQUEST_REASONS` | Object | Static object of stable identifiers used in the `reason` property of the `modal-request-close` event's detail object. |
+| `CLOSE_REQUEST_REASONS` | `object` | Static object of stable identifiers used in the `reason` property of the `modal-request-close` event's detail object. |
 
 ## Scroll containment
 
