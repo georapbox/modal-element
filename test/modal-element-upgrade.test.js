@@ -17,7 +17,7 @@ describe('modal-element upgrading', () => {
     el.noAnimations = true;
     el.noCloseButton = true;
     el.fullscreen = true;
-    el.preserveOverflow = true;
+    el.noScrollContainment = true;
     el.placement = 'top-start';
     el.closeLabel = 'Close';
 

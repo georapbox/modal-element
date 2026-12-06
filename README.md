@@ -70,7 +70,7 @@ By default, the component comes with minimal styling to remain as less opinionat
 | `noAnimations` / `no-animations`<sup>1</sup> | Boolean | `false` | Determines whether the modal's opening and closing animations are disabled. |
 | `noCloseButton` / `no-close-button` | Boolean | `false` | Determines whether the modal should have a default close button or not. If the modal has no close button, you probably need to provide an accessible way for users to dismiss the modal. |
 | `fullscreen` | Boolean | `false` | Determines whether the modal should be displayed in fullscreen or not. Note, the `--modal-width` and `--modal-height` CSS custom properties will be overridden if this property is set to `true`. Notice that the backdrop is not visible in fullscreen mode. If you still want a full-width modal with a backdrop, you can use `--modal-width: 100%;` and `--modal-height: 100%;` instead. |
-| `preserveOverflow` / `preserve-overflow` | Boolean | `false` | Determines whether the modal should preserve the document's overflow when the modal is open. If this property is set to `true`, the document's overflow will not be hidden when the modal is open. |
+| `noScrollContainment` / `no-scroll-containment` | Boolean | `false` | Disables the modal's scroll containment behavior when set to true. See [Scroll containment](#scroll-containment) for details. |
 | `placement` | `'top-start' \| 'top-center' \| 'top-end' \| 'center-start' \| 'center' \| 'center-end' \| 'bottom-start' \| 'bottom-center' \| 'bottom-end'` | `'center'` | Determines the placement of the modal. Placement respects the direction of the document, eg if the document is in RTL mode, the placement will be mirrored accordingly. Note, that the placement is not applied when the modal is in fullscreen mode and it might not be visible in some cases when the modal is too large for the viewport, eg in small viewports. |
 | `closeLabel` / `close-label` | String | `'Close'` | The accessible label for the default close button, used as its `aria-label` attribute. When providing custom text content through the `close` slot, make sure `closeLabel` matches the visible text to ensure accessibility. |
 
@@ -166,21 +166,18 @@ Below are static properties exposed on the `ModalElement` class for consumer ref
 | ---- | ---- | ----------- |
 | `CLOSE_REQUEST_REASONS` | Object | Static object of stable identifiers used in the `reason` property of the `modal-request-close` event's detail object. |
 
-## Scroll locking
+## Scroll containment
 
-By default, the modal prevents the document from scrolling while it is open by setting the body's `overflow` property to `hidden`. The previous value is restored when the modal closes. This behavior can be disabled using the `preserve-overflow` attribute.
+By default, the modal prevents scroll chaining to the underlying page by using the CSS `overscroll-behavior` property on the native dialog, its scrollable body, and its backdrop.
 
-Hiding the scrollbar may cause horizontal layout shifts. To prevent this, consider applying [`scrollbar-gutter: stable`](https://developer.mozilla.org/docs/Web/CSS/scrollbar-gutter) to the document's root element:
+Unlike traditional scroll locking techniques, this approach does not modify the document's overflow or hide its scrollbars, avoiding potential layout shifts.
 
-```css
-html {
-  scrollbar-gutter: stable;
-}
-```
+This behavior can be disabled using the `no-scroll-containment` attribute.
 
-Unlike scroll locking, which is managed by the component, scrollbar gutter behavior is left to the consuming application because it affects the layout of the entire document. This allows applications to decide whether to reserve scrollbar space based on their own layout requirements.
-
-Note that `scrollbar-gutter` has no effect on browsers that use overlay scrollbars.
+> [!NOTE]
+> Scroll containment relies on browser support for `overscroll-behavior` on non-scrollable scroll containers. In browsers that do not support this behavior, the underlying page may still scroll while the modal is open. The modal remains otherwise fully functional.
+>
+> For more information, see [Prevent page scroll under a modal dialog](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/prevent-page-scroll-under-modal-dialog).
 
 ## Closing mechanisms
 

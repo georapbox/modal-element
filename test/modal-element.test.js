@@ -1,11 +1,15 @@
 import { expect, fixture, fixtureCleanup, html, oneEvent } from '@open-wc/testing';
-import { sendKeys } from '@web/test-runner-commands';
+import { emulateMedia, sendKeys } from '@web/test-runner-commands';
 import sinon from 'sinon';
 import { ModalElement } from '../src/modal-element';
 
 ModalElement.define();
 
 describe('modal-element', () => {
+  before(async () => {
+    await emulateMedia({ reducedMotion: 'reduce' });
+  });
+
   afterEach(() => {
     fixtureCleanup();
   });
@@ -208,25 +212,25 @@ describe('modal-element', () => {
       expect(el.hasAttribute('fullscreen')).to.be.false;
     });
 
-    // preserve-overflow
-    it('reflects attribute "preserve-overflow" to property "preserveOverflow"', async () => {
+    // no-scroll-containment
+    it('reflects attribute "no-scroll-containment" to property "noScrollContainment"', async () => {
       const el = await fixture(html`<modal-element></modal-element>`);
 
-      el.setAttribute('preserve-overflow', '');
+      el.setAttribute('no-scroll-containment', '');
 
-      expect(el.preserveOverflow).to.be.true;
+      expect(el.noScrollContainment).to.be.true;
     });
 
-    it('reflects property "preserveOverflow" to attribute "preserve-overflow"', async () => {
+    it('reflects property "noScrollContainment" to attribute "no-scroll-containment"', async () => {
       const el = await fixture(html`<modal-element></modal-element>`);
 
-      el.preserveOverflow = true;
+      el.noScrollContainment = true;
 
-      expect(el.hasAttribute('preserve-overflow')).to.be.true;
+      expect(el.hasAttribute('no-scroll-containment')).to.be.true;
 
-      el.preserveOverflow = false;
+      el.noScrollContainment = false;
 
-      expect(el.hasAttribute('preserve-overflow')).to.be.false;
+      expect(el.hasAttribute('no-scroll-containment')).to.be.false;
     });
 
     // placement

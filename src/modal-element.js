@@ -152,7 +152,16 @@ const styles = /* css */ `
   @media (prefers-reduced-motion: no-preference) {
     .dialog:not(.dialog--no-animations),
     .dialog:not(.dialog--no-animations)::backdrop {
-      transition: transform 0.3s, opacity 0.3s, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+      transition-duration: 0.3s;
+      transition-behavior: allow-discrete;
+    }
+
+    .dialog:not(.dialog--no-animations) {
+      transition-property: transform, opacity, display, overlay;
+    }
+
+    .dialog:not(.dialog--no-animations)::backdrop {
+      transition-property: opacity, display, overlay;
     }
 
     /* 1. IS-OPEN STATE */
@@ -215,7 +224,6 @@ const styles = /* css */ `
     overflow: auto;
     background-color: var(--modal-body-background-color);
     color: var(--modal-body-color);
-    overscroll-behavior: contain;
   }
 
   .dialog__footer {
@@ -244,6 +252,20 @@ const styles = /* css */ `
 
   .dialog__close:disabled {
     cursor: not-allowed;
+  }
+
+  /*
+   * Dialog scroll containment
+   * https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/prevent-page-scroll-under-modal-dialog
+   */
+  :host(:not([no-scroll-containment])) .dialog,
+  :host(:not([no-scroll-containment])) .dialog__body {
+    overscroll-behavior: contain;
+  }
+
+  :host(:not([no-scroll-containment])) .dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 `;
 
@@ -351,9 +373,6 @@ class ModalElement extends HTMLElement {
   /** @type {HTMLSlotElement | null} */
   #footerSlotEl = null;
 
-  /** @type {string | null} */
-  #previousBodyOverflow = null;
-
   constructor() {
     super();
 
@@ -389,14 +408,6 @@ class ModalElement extends HTMLElement {
       if (this.open) {
         this.#dialogEl.classList.toggle('dialog--no-animations', this.noAnimations);
         this.#dialogEl.showModal();
-
-        const body = this.ownerDocument.body;
-
-        if (body && !this.preserveOverflow) {
-          this.#previousBodyOverflow = body.style.overflow;
-          body.style.overflow = 'hidden';
-        }
-
         this.#emit('modal-open');
       } else {
         this.#dialogEl.close();
@@ -444,7 +455,7 @@ class ModalElement extends HTMLElement {
     this.#upgradeProperty('noAnimations');
     this.#upgradeProperty('noCloseButton');
     this.#upgradeProperty('fullscreen');
-    this.#upgradeProperty('preserveOverflow');
+    this.#upgradeProperty('noScrollContainment');
     this.#upgradeProperty('placement');
     this.#upgradeProperty('closeLabel');
 
@@ -464,8 +475,6 @@ class ModalElement extends HTMLElement {
     this.#dialogFormEl?.removeEventListener('submit', this.#handleCloseFormSubmit);
     this.#footerSlotEl?.removeEventListener('slotchange', this.#handleFooterSlotChange);
     this.removeEventListener('command', this.#handleCommandEvent);
-
-    this.#restoreBodyOverflow();
   }
 
   /**
@@ -570,19 +579,22 @@ class ModalElement extends HTMLElement {
   }
 
   /**
-   * Determines whether the overflow of the body should be preserved when the modal is open.
+   * Disables the modal's scroll containment behavior when set to true.
    *
-   * @type {boolean} - True if the overflow of the body should be preserved, otherwise false.
-   * @attribute preserve-overflow
+   * Scroll containment depends on browser support for overscroll-behavior
+   * on non-scrollable scroll containers.
+   *
+   * @type {boolean}
+   * @attribute no-scroll-containment
    * @reflect
    * @default false
    */
-  get preserveOverflow() {
-    return this.hasAttribute('preserve-overflow');
+  get noScrollContainment() {
+    return this.hasAttribute('no-scroll-containment');
   }
 
-  set preserveOverflow(value) {
-    this.toggleAttribute('preserve-overflow', !!value);
+  set noScrollContainment(value) {
+    this.toggleAttribute('no-scroll-containment', !!value);
   }
 
   /**
@@ -642,7 +654,6 @@ class ModalElement extends HTMLElement {
     }
 
     this.open = false; // Synchronize the host's open property with the native dialog.
-    this.#restoreBodyOverflow();
     this.#emit('modal-close');
   };
 
@@ -722,19 +733,6 @@ class ModalElement extends HTMLElement {
   };
 
   /**
-   * Restores the body's previous overflow value when the modal is closed
-   * or disconnected from the DOM.
-   */
-  #restoreBodyOverflow() {
-    const body = this.ownerDocument.body;
-
-    if (body && this.#previousBodyOverflow !== null) {
-      body.style.overflow = this.#previousBodyOverflow;
-      this.#previousBodyOverflow = null;
-    }
-  }
-
-  /**
    * Dispatches an event, using CustomEvent when detail is provided.
    *
    * @template T
@@ -756,7 +754,7 @@ class ModalElement extends HTMLElement {
    *
    * https://developers.google.com/web/fundamentals/web-components/best-practices#lazy-properties
    *
-   * @param {'open' | 'closedBy' | 'noHeader' | 'noAnimations' | 'noCloseButton' | 'fullscreen' | 'preserveOverflow' | 'placement' | 'closeLabel'} prop - The property to upgrade.
+   * @param {'open' | 'closedBy' | 'noHeader' | 'noAnimations' | 'noCloseButton' | 'fullscreen' | 'noScrollContainment' | 'placement' | 'closeLabel'} prop - The property to upgrade.
    */
   #upgradeProperty(prop) {
     const instance = /** @type {HTMLElement & Record<string, unknown>} */ (this);
