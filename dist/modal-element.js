@@ -2,7 +2,7 @@
  * @georapbox/modal-element
  * A custom element to create a modal, using the native dialog element under the hood.
  *
- * @version 2.0.1
+ * @version 3.0.0
  * @homepage https://github.com/georapbox/modal-element#readme
  * @author George Raptis <georapbox@gmail.com>
  * @license MIT
@@ -141,7 +141,16 @@ var s=["top-start","top-center","top-end","center-start","center","center-end","
   @media (prefers-reduced-motion: no-preference) {
     .dialog:not(.dialog--no-animations),
     .dialog:not(.dialog--no-animations)::backdrop {
-      transition: transform 0.3s, opacity 0.3s, display 0.3s allow-discrete, overlay 0.3s allow-discrete;
+      transition-duration: 0.3s;
+      transition-behavior: allow-discrete;
+    }
+
+    .dialog:not(.dialog--no-animations) {
+      transition-property: transform, opacity, display, overlay;
+    }
+
+    .dialog:not(.dialog--no-animations)::backdrop {
+      transition-property: opacity, display, overlay;
     }
 
     /* 1. IS-OPEN STATE */
@@ -204,7 +213,6 @@ var s=["top-start","top-center","top-end","center-start","center","center-end","
     overflow: auto;
     background-color: var(--modal-body-background-color);
     color: var(--modal-body-color);
-    overscroll-behavior: contain;
   }
 
   .dialog__footer {
@@ -234,7 +242,21 @@ var s=["top-start","top-center","top-end","center-start","center","center-end","
   .dialog__close:disabled {
     cursor: not-allowed;
   }
-`,r=document.createElement("template");r.innerHTML=`
+
+  /*
+   * Dialog scroll containment
+   * https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/prevent-page-scroll-under-modal-dialog
+   */
+  :host(:not([no-scroll-containment])) .dialog,
+  :host(:not([no-scroll-containment])) .dialog__body {
+    overscroll-behavior: contain;
+  }
+
+  :host(:not([no-scroll-containment])) .dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+`,i=document.createElement("template");i.innerHTML=`
   <style>${d}</style>
 
   <dialog part="base" class="dialog" closedby="any" aria-labelledby="title">
@@ -260,5 +282,5 @@ var s=["top-start","top-center","top-end","center-start","center","center-end","
       </footer>
     </div>
   </dialog>
-`;var n=class l extends HTMLElement{static CLOSE_REQUEST_REASONS={CLOSE_BUTTON:"close-button",INVOKER:"invoker",NATIVE:"native",PROGRAMMATIC:"programmatic"};#e=null;#n=null;#a=null;#l=null;constructor(){super();let e=this.shadowRoot;e||(e=this.attachShadow({mode:"open"}),e.appendChild(r.content.cloneNode(!0))),this.#e=e.querySelector("dialog"),this.#n=e.querySelector('form[method="dialog"]'),this.#a=e.querySelector('slot[name="footer"]')}static get observedAttributes(){return["open","no-header","no-animations","no-close-button","close-label","closed-by"]}attributeChangedCallback(e,o,a){if(this.#e!==null){if(e==="open"&&o!==a)if(this.open){this.#e.classList.toggle("dialog--no-animations",this.noAnimations),this.#e.showModal();let t=this.ownerDocument.body;t&&!this.preserveOverflow&&(this.#l=t.style.overflow,t.style.overflow="hidden"),this.#t("modal-open")}else this.#e.close();if(e==="closed-by"&&o!==a&&this.#e.setAttribute("closedby",this.closedBy),e==="no-header"&&o!==a){let t=this.#e.querySelector(".dialog__header");t!==null&&(t.hidden=this.noHeader)}if(e==="no-animations"&&o!==a&&this.#e.classList.toggle("dialog--no-animations",this.noAnimations),e==="no-close-button"&&o!==a){let t=this.#e.querySelector(".dialog__close");t!==null&&(t.hidden=this.noCloseButton)}e==="close-label"&&o!==a&&this.#m()}}connectedCallback(){this.#o("open"),this.#o("closedBy"),this.#o("noHeader"),this.#o("noAnimations"),this.#o("noCloseButton"),this.#o("fullscreen"),this.#o("preserveOverflow"),this.#o("placement"),this.#o("closeLabel"),this.#e?.addEventListener("close",this.#r),this.#e?.addEventListener("cancel",this.#i),this.#n?.addEventListener("submit",this.#s),this.#a?.addEventListener("slotchange",this.#c),this.addEventListener("command",this.#d)}disconnectedCallback(){this.#e?.removeEventListener("close",this.#r),this.#e?.removeEventListener("cancel",this.#i),this.#n?.removeEventListener("submit",this.#s),this.#a?.removeEventListener("slotchange",this.#c),this.removeEventListener("command",this.#d),this.#h()}get open(){return this.hasAttribute("open")}set open(e){this.toggleAttribute("open",!!e)}get closedBy(){let e=this.getAttribute("closed-by");return e==="any"||e==="closerequest"||e==="none"?e:"any"}set closedBy(e){e==null?this.removeAttribute("closed-by"):this.setAttribute("closed-by",e)}get noHeader(){return this.hasAttribute("no-header")}set noHeader(e){this.toggleAttribute("no-header",!!e)}get noAnimations(){return this.hasAttribute("no-animations")}set noAnimations(e){this.toggleAttribute("no-animations",!!e)}get noCloseButton(){return this.hasAttribute("no-close-button")}set noCloseButton(e){this.toggleAttribute("no-close-button",!!e)}get fullscreen(){return this.hasAttribute("fullscreen")}set fullscreen(e){this.toggleAttribute("fullscreen",!!e)}get preserveOverflow(){return this.hasAttribute("preserve-overflow")}set preserveOverflow(e){this.toggleAttribute("preserve-overflow",!!e)}get placement(){let e=this.getAttribute("placement");return s.find(o=>o===e)??"center"}set placement(e){this.setAttribute("placement",e!=null?e.toString():e)}get closeLabel(){return this.getAttribute("close-label")||"Close"}set closeLabel(e){this.setAttribute("close-label",e!=null?e.toString():e)}#m(){let e=this.#e?.querySelector(".dialog__close");e&&e.setAttribute("aria-label",this.closeLabel)}#r=()=>{!this.#e||this.#e.open||(this.open=!1,this.#h(),this.#t("modal-close"))};#i=e=>{this.#t("modal-request-close",{reason:l.CLOSE_REQUEST_REASONS.NATIVE},{cancelable:!0})||e.preventDefault()};#s=e=>{this.#t("modal-request-close",{reason:l.CLOSE_REQUEST_REASONS.CLOSE_BUTTON},{cancelable:!0})||e.preventDefault()};#d=e=>{let o=e;if(o.command==="--modal-open"){this.show();return}o.command==="--modal-close"&&this.open&&this.#t("modal-request-close",{reason:l.CLOSE_REQUEST_REASONS.INVOKER},{cancelable:!0})&&this.hide()};#c=()=>{let e=this.#e?.querySelector(".dialog__footer")||null;e&&(e.hidden=!this.#a?.assignedElements().length)};#h(){let e=this.ownerDocument.body;e&&this.#l!==null&&(e.style.overflow=this.#l,this.#l=null)}#t(e,o,{cancelable:a=!1}={}){let t={bubbles:!0,composed:!0,cancelable:a},i=o===void 0?new Event(e,t):new CustomEvent(e,{...t,detail:o});return this.dispatchEvent(i)}#o(e){let o=this;if(Object.hasOwn(o,e)){let a=o[e];delete o[e],o[e]=a}}show(){this.open||(this.open=!0)}hide(){this.open&&(this.open=!1)}requestClose(){!this.open||!this.#t("modal-request-close",{reason:l.CLOSE_REQUEST_REASONS.PROGRAMMATIC},{cancelable:!0})||this.hide()}static define(e="modal-element"){let o=globalThis.customElements;!o||o.get(e)||o.define(e,l)}};export{n as ModalElement};
+`;var l=class n extends HTMLElement{static CLOSE_REQUEST_REASONS={CLOSE_BUTTON:"close-button",INVOKER:"invoker",NATIVE:"native",PROGRAMMATIC:"programmatic"};#o=null;#n=null;#a=null;constructor(){super();let o=this.shadowRoot;o||(o=this.attachShadow({mode:"open"}),o.appendChild(i.content.cloneNode(!0))),this.#o=o.querySelector("dialog"),this.#n=o.querySelector('form[method="dialog"]'),this.#a=o.querySelector('slot[name="footer"]')}static get observedAttributes(){return["open","no-header","no-animations","no-close-button","close-label","closed-by"]}attributeChangedCallback(o,e,t){if(this.#o!==null){if(o==="open"&&e!==t&&(this.open?(this.#o.classList.toggle("dialog--no-animations",this.noAnimations),this.#o.showModal(),this.#t("modal-open")):this.#o.close()),o==="closed-by"&&e!==t&&this.#o.setAttribute("closedby",this.closedBy),o==="no-header"&&e!==t){let a=this.#o.querySelector(".dialog__header");a!==null&&(a.hidden=this.noHeader)}if(o==="no-animations"&&e!==t&&this.#o.classList.toggle("dialog--no-animations",this.noAnimations),o==="no-close-button"&&e!==t){let a=this.#o.querySelector(".dialog__close");a!==null&&(a.hidden=this.noCloseButton)}o==="close-label"&&e!==t&&this.#c()}}connectedCallback(){this.#e("open"),this.#e("closedBy"),this.#e("noHeader"),this.#e("noAnimations"),this.#e("noCloseButton"),this.#e("fullscreen"),this.#e("noScrollContainment"),this.#e("placement"),this.#e("closeLabel"),this.#o?.addEventListener("close",this.#l),this.#o?.addEventListener("cancel",this.#i),this.#n?.addEventListener("submit",this.#r),this.#a?.addEventListener("slotchange",this.#d),this.addEventListener("command",this.#s)}disconnectedCallback(){this.#o?.removeEventListener("close",this.#l),this.#o?.removeEventListener("cancel",this.#i),this.#n?.removeEventListener("submit",this.#r),this.#a?.removeEventListener("slotchange",this.#d),this.removeEventListener("command",this.#s)}get open(){return this.hasAttribute("open")}set open(o){this.toggleAttribute("open",!!o)}get closedBy(){let o=this.getAttribute("closed-by");return o==="any"||o==="closerequest"||o==="none"?o:"any"}set closedBy(o){o==null?this.removeAttribute("closed-by"):this.setAttribute("closed-by",o)}get noHeader(){return this.hasAttribute("no-header")}set noHeader(o){this.toggleAttribute("no-header",!!o)}get noAnimations(){return this.hasAttribute("no-animations")}set noAnimations(o){this.toggleAttribute("no-animations",!!o)}get noCloseButton(){return this.hasAttribute("no-close-button")}set noCloseButton(o){this.toggleAttribute("no-close-button",!!o)}get fullscreen(){return this.hasAttribute("fullscreen")}set fullscreen(o){this.toggleAttribute("fullscreen",!!o)}get noScrollContainment(){return this.hasAttribute("no-scroll-containment")}set noScrollContainment(o){this.toggleAttribute("no-scroll-containment",!!o)}get placement(){let o=this.getAttribute("placement");return s.find(e=>e===o)??"center"}set placement(o){this.setAttribute("placement",o!=null?o.toString():o)}get closeLabel(){return this.getAttribute("close-label")||"Close"}set closeLabel(o){this.setAttribute("close-label",o!=null?o.toString():o)}#c(){let o=this.#o?.querySelector(".dialog__close");o&&o.setAttribute("aria-label",this.closeLabel)}#l=()=>{!this.#o||this.#o.open||(this.open=!1,this.#t("modal-close"))};#i=o=>{this.#t("modal-request-close",{reason:n.CLOSE_REQUEST_REASONS.NATIVE},{cancelable:!0})||o.preventDefault()};#r=o=>{this.#t("modal-request-close",{reason:n.CLOSE_REQUEST_REASONS.CLOSE_BUTTON},{cancelable:!0})||o.preventDefault()};#s=o=>{let e=o;if(e.command==="--modal-open"){this.show();return}e.command==="--modal-close"&&this.open&&this.#t("modal-request-close",{reason:n.CLOSE_REQUEST_REASONS.INVOKER},{cancelable:!0})&&this.hide()};#d=()=>{let o=this.#o?.querySelector(".dialog__footer")||null;o&&(o.hidden=!this.#a?.assignedElements().length)};#t(o,e,{cancelable:t=!1}={}){let a={bubbles:!0,composed:!0,cancelable:t},r=e===void 0?new Event(o,a):new CustomEvent(o,{...a,detail:e});return this.dispatchEvent(r)}#e(o){let e=this;if(Object.hasOwn(e,o)){let t=e[o];delete e[o],e[o]=t}}show(){this.open||(this.open=!0)}hide(){this.open&&(this.open=!1)}requestClose(){!this.open||!this.#t("modal-request-close",{reason:n.CLOSE_REQUEST_REASONS.PROGRAMMATIC},{cancelable:!0})||this.hide()}static define(o={}){let{prefix:e="",registry:t=globalThis.customElements}=o;if(!t)return;let a=e?`${e}-modal-element`:"modal-element";t.get(a)||t.define(a,this)}};export{l as ModalElement};
 //# sourceMappingURL=modal-element.js.map

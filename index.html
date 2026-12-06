@@ -42,7 +42,7 @@
         <li><a href="#example-fullscreen">Fullscreen modal</a></li>
         <li><a href="#example-placement">Modal placement</a></li>
         <li><a href="#example-long-content">Scrollable content</a></li>
-        <li><a href="#example-preserve-overflow">Preserve body overflow</a></li>
+        <li><a href="#example-no-scroll-containment">Disable scroll containment</a></li>
         <li><a href="#example-custom-styling">Custom styling</a></li>
         <li><a href="#example-truncate-title">Title truncation</a></li>
         <li><a href="#example-custom-backdrop">Custom backdrop</a></li>
@@ -360,8 +360,7 @@
   form.addEventListener('change', evt => {
     modal.setAttribute('placement', evt.target.value);
   });
-&lt;/script&gt;
-</code></pre>
+&lt;/script&gt;</code></pre>
       </details>
     </div>
 
@@ -413,31 +412,42 @@
       </details>
     </div>
 
-    <h3 id="example-preserve-overflow">Preserve body overflow</h3>
+    <h3 id="example-no-scroll-containment">Disable scroll containment</h3>
     <p>
-      By default, the modal will set the <code>overflow</code> property of the document's body to <code>hidden</code> when the modal is open.
-      This is to prevent the body from scrolling when the modal is open.
-      If you want to preserve the body overflow, you can add the <code>preserve-overflow</code> attribute to the modal.
+      By default, the modal prevents scroll chaining to the underlying page
+      using the CSS <code>overscroll-behavior</code> property, without modifying
+      the document's overflow or hiding its scrollbars.
+      You can disable this behavior by adding the
+      <code>no-scroll-containment</code> attribute.
+    </p>
+    <p>
+      Scroll containment depends on browser support for
+      <code>overscroll-behavior</code> on non-scrollable scroll containers.
     </p>
 
     <div class="card">
       <browser-window url="https://github.com/georapbox/modal-element" icon>
-        <button type="button" data-open="modal-preserve-overflow" disabled>Open modal</button>
+        <button type="button" data-open="modal-no-scroll-containment" disabled>Open modal</button>
       </browser-window>
 
-      <modal-element id="modal-preserve-overflow" preserve-overflow>
-        <h2 slot="title">Background scrolling enabled</h2>
-        <p>This is a modal that preserves the body overflow. Try scrolling the document while the modal is open.</p>
+      <modal-element id="modal-no-scroll-containment" no-scroll-containment>
+        <h2 slot="title">Scroll containment disabled</h2>
+        <p>
+          This modal has scroll containment disabled.
+          Try scrolling over the modal or its backdrop while it is open
+          and observe how the underlying page scrolls.
+        </p>
       </modal-element>
 
       <details>
         <summary>Code sample</summary>
 
-<pre><code>&lt;modal-element preserve-overflow&gt;
-  &lt;h2 slot="title"&gt;Background scrolling enabled&lt;/h2&gt;
+<pre><code>&lt;modal-element no-scroll-containment&gt;
+  &lt;h2 slot="title"&gt;Scroll containment disabled&lt;/h2&gt;
   &lt;p&gt;
-    This is a modal that preserves the body overflow.
-    Try scrolling the document while the modal is open.
+    This modal has scroll containment disabled.
+    Try scrolling over the modal or its backdrop while it is open
+    and observe how the underlying page scrolls.
   &lt;/p&gt;
 &lt;/modal-element&gt;</code></pre>
       </details>
@@ -475,37 +485,37 @@
   modal-element {
     --modal-width: 35rem;
     --modal-border-width: 1px;
-    --modal-border-color: var(--border);
+    --modal-border-color: #e2e4e8;
     --modal-border-radius: 0.375rem;
     --modal-box-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.25);
-    --modal-header-background-color: var(--background-alt);
-    --modal-body-background-color: var(--background-body);
-    --modal-footer-background-color: var(--background-alt);
+    --modal-header-background-color: #f7f8fa;
+    --modal-body-background-color: #ffffff;
+    --modal-footer-background-color: #f7f8fa;
     --modal-backdrop-background: rgba(0, 0, 0, 0.7);
   }
 
   modal-element::part(header) {
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid #e2e4e8;
   }
 
   modal-element::part(footer) {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid #e2e4e8;
   }
 
   modal-element::part(close) {
-    background-color: var(--button-base);
-    border: 1px solid var(--border);
+    background-color: #e6e8ed;
+    border: 1px solid #e2e4e8;
     border-radius: 0.25rem;
-    color: var(--text-bright);
+    color: #1c1e22;
     transition: background-color 0.2s ease;
   }
 
   modal-element::part(close):hover {
-    background-color: var(--button-hover);
+    background-color: #d6dae1;
   }
 &lt;/style&gt;
 
-&lt;modal-element id="modal-custom-styling"&gt;
+&lt;modal-element&gt;
   &lt;h2 slot="title"&gt;A customized modal&lt;/h2&gt;
   &lt;p&gt;
     This modal demonstrates how the component's appearance can be customized
@@ -747,8 +757,8 @@
       This example demonstrates how to open a second modal on top of an already open modal using Invoker Commands.
     </p>
     <p>
-      Each modal automatically preserves and restores the previous body overflow value.
-      Closing the modals in reverse order ensures that background scrolling remains disabled until both are closed.
+      Each modal manages its own scroll containment without modifying the document's overflow.
+      No additional scroll-locking logic is required when stacking modals.
     </p>
     <p>
       Although stacking modals is supported, it is generally discouraged from a user experience perspective and should be avoided when possible.
@@ -835,8 +845,8 @@
               <label for="fullscreen">fullscreen</label>
             </p>
             <p>
-              <input type="checkbox" id="preserve-overflow" name="preserve-overflow">
-              <label for="preserve-overflow">preserve-overflow <small style="color: var(--text-muted);">(Takes effect the next time the modal opens.)</small></label>
+              <input type="checkbox" id="no-scroll-containment" name="no-scroll-containment">
+              <label for="no-scroll-containment">no-scroll-containment</label>
             </p>
           </fieldset>
         </form>
